@@ -2,6 +2,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import type { ReactElement } from "react";
 
 import { Wordmark } from "@/components/AppShell";
+import { Flag } from "@/components/Flag";
 import { Mascot } from "@/components/Mascot";
 import { useTheme } from "@/components/ThemeSwitcher";
 import { ACCENTS } from "@/content/stories";
@@ -42,11 +43,12 @@ function Start(): ReactElement {
                 void navigate({ to: "/stories" });
               }}
               className={cn(
-                "themed-card flex flex-col items-center gap-2 rounded-[var(--radius)] border-2 bg-card p-5 font-bold text-card-foreground transition hover:-translate-y-1",
+                "themed-card group flex flex-col items-center gap-2 rounded-[var(--radius)] border-2 bg-card p-5 font-bold text-card-foreground transition hover:-translate-y-1",
                 accent === a.id ? "border-primary" : "border-transparent",
               )}
             >
-              <span className="text-5xl">{a.flag}</span>
+              <Flag id={a.id} className="h-16 w-20 transition group-hover:-rotate-6" />
+              <span className="sr-only">{a.flag}</span>
               {a.label}
             </button>
           ))}

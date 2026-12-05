@@ -3,6 +3,7 @@ import { useState } from "react";
 import type { ReactElement } from "react";
 
 import { AppShell } from "@/components/AppShell";
+import { Flag } from "@/components/Flag";
 import { Recorder } from "@/components/Recorder";
 import { Typewriter } from "@/components/Typewriter";
 import { ACCENTS, CONTENT } from "@/content/stories";
@@ -61,7 +62,9 @@ function Phrases({ accent }: { accent: AccentId }): ReactElement {
               }}
               className={cn("rounded-full border-2 px-4 py-2 font-bold transition", accent === a.id ? "border-foreground bg-foreground text-background" : "border-current/30 hover:border-current")}
             >
-              {a.flag} {a.label}
+              <Flag id={a.id} className="-my-1 mr-1 inline h-6 w-8 align-middle" />
+              <span className="sr-only">{a.flag}</span>
+              {a.label}
             </button>
           ))}
         </div>

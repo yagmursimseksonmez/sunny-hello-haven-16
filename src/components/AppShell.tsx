@@ -2,6 +2,7 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { useEffect } from "react";
 import type { ReactElement, ReactNode } from "react";
 
+import { Flag } from "@/components/Flag";
 import { SnailLogo } from "@/components/Logo";
 import { ThemeSwitcher, useTheme } from "@/components/ThemeSwitcher";
 import { ACCENTS } from "@/content/stories";
@@ -84,7 +85,8 @@ export function AppShell({ children, requireAccent = true }: { children: (accent
           <AccountButton />
           {meta !== undefined && (
             <Link to="/start" className="rounded-full border border-current/20 px-3 py-1 text-sm font-bold" title="Change accent">
-              {meta.flag}
+              <Flag id={meta.id} className="h-5 w-7" />
+              <span className="sr-only">{meta.label}</span>
             </Link>
           )}
         </div>

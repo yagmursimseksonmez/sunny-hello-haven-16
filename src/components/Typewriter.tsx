@@ -15,19 +15,20 @@ export function Typewriter({ segments, animKey, duration = 900 }: { segments: Ar
   const [shown, setShown] = useState(total);
 
   useEffect(() => {
-    setShown(0);
-    const step = Math.max(10, Math.min(55, duration / Math.max(1, total)));
-    const id = window.setInterval(() => {
-      setShown((n) => {
-        if (n >= total) {
-          window.clearInterval(id);
-          return n;
-        }
-        return n + 1;
-      });
-    }, step);
+    const perChar = Math.max(10, Math.min(55, duration / Math.max(1, total)));
+    const start = performance.now();
+    let frame = 0;
+    function tick(now: number): void {
+      const n = Math.min(total, Math.floor((now - start) / perChar));
+      setShown(n);
+      if (n < total) {
+        frame = window.requestAnimationFrame(tick);
+      }
+    }
+    frame = window.requestAnimationFrame(tick);
     return (): void => {
-      window.clearInterval(id);
+      window.cancelAnimationFrame(frame);
+      setShown(total);
     };
   }, [animKey, total, duration]);
 
