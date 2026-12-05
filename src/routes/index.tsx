@@ -1,6 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useRef, useState } from "react";
+
+import { ThemeSwitcher, useTheme } from "@/components/ThemeSwitcher";
 import type { ReactElement } from "react";
 
 import { SnailLogo } from "@/components/Logo";
@@ -181,6 +183,7 @@ function Index(): ReactElement {
   const [celebrated, setCelebrated] = useState(false);
   const [showParty, setShowParty] = useState(false);
   const { play, loading } = useAudio();
+  const [theme, setTheme] = useTheme();
 
   const phrase = PHRASES[phraseIdx] ?? PHRASES[0];
   if (phrase === undefined) {
@@ -205,15 +208,16 @@ function Index(): ReactElement {
   }
 
   return (
-    <main className="min-h-screen bg-background px-5 py-8 text-foreground md:py-14">
+    <main data-theme={theme} className="themed-page min-h-screen px-5 pb-14 pt-4 text-foreground">
+      <ThemeSwitcher value={theme} onChange={setTheme} />
       <div className="mx-auto max-w-3xl">
-        <header className="mb-10">
+        <header className="mb-10 mt-6 md:mt-10">
           <div className="flex items-center gap-3">
             <SnailLogo className="h-12 w-16 text-foreground" />
-            <span className="font-display text-3xl font-bold">Langsim</span>
+            <span className="display-fx text-3xl font-bold">Langsim</span>
             <span className="rounded-full bg-secondary px-2 py-0.5 font-mono text-xs uppercase tracking-widest">langsam = slow</span>
           </div>
-          <h1 className="mt-6 font-display text-5xl leading-[0.95] md:text-7xl">
+          <h1 className="display-fx mt-6 text-5xl leading-[0.95] md:text-7xl">
             German, at <em className="text-primary">your</em> speed. In an accent you get.
           </h1>
           <p className="mt-4 max-w-xl text-lg text-muted-foreground md:text-xl">
@@ -269,7 +273,7 @@ function Index(): ReactElement {
           ))}
         </section>
 
-        <article className="relative overflow-hidden rounded-3xl border-2 border-foreground bg-card p-6 shadow-[8px_8px_0_var(--foreground)] md:p-10">
+        <article className="relative overflow-hidden themed-card rounded-[var(--radius)] bg-card p-6 text-card-foreground md:p-10">
           {showParty && (
             <div className="pointer-events-none absolute inset-x-0 top-4 z-10 flex justify-center">
               <span className="animate-in zoom-in fade-in rounded-full bg-foreground px-5 py-2 font-display text-xl text-background shadow-lg">
@@ -290,7 +294,7 @@ function Index(): ReactElement {
                     onClick={() => {
                       goTo(i);
                     }}
-                    className={cn("w-full text-left text-xs font-semibold md:text-sm", i === step ? "text-foreground" : "text-muted-foreground")}
+                    className={cn("w-full text-left text-xs font-semibold md:text-sm", i === step ? "text-card-foreground" : "text-muted-foreground")}
                   >
                     {i + 1}. {name}
                   </button>
@@ -300,7 +304,7 @@ function Index(): ReactElement {
           </div>
 
           <p className="text-sm text-muted-foreground">“{phrase.meaning}”</p>
-          <p className={cn("mt-2 min-h-[1.2em] font-display leading-tight", step === 2 ? "text-5xl md:text-7xl" : "text-4xl md:text-6xl")}>
+          <p className={cn("display-fx mt-2 min-h-[1.2em] leading-tight", step === 2 ? "text-5xl md:text-7xl" : "text-4xl md:text-6xl")}>
             <Typewriter segments={segments} animKey={`${accent}-${phrase.id}-${step}`} />
           </p>
 

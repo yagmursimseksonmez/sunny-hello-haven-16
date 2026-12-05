@@ -95,7 +95,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         rel: "stylesheet",
         href: appCss,
       },
-      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,500;0,700;1,500&family=Space+Grotesk:wght@400;500;600&display=swap" },
+      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,500;0,700;1,500&family=Space+Grotesk:wght@400;500;600;700&family=Unbounded:wght@500;700&family=Manrope:wght@400;600&family=Rubik:wght@500;800&family=Inter+Tight:wght@400;600&family=Alfa+Slab+One&family=Work+Sans:wght@400;600&family=JetBrains+Mono:wght@500;700&family=IBM+Plex+Sans:wght@400;600&family=Outfit:wght@400;500;700&display=swap" },
       { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
     ],
   }),
