@@ -1,0 +1,93 @@
+import { Link, useNavigate } from "@tanstack/react-router";
+import { useEffect } from "react";
+import type { ReactElement, ReactNode } from "react";
+
+import { SnailLogo } from "@/components/Logo";
+import { ThemeSwitcher, useTheme } from "@/components/ThemeSwitcher";
+import { ACCENTS } from "@/content/stories";
+import type { AccentId } from "@/content/types";
+import { useAccent, useStreak } from "@/lib/prefs";
+import { cn } from "@/lib/utils";
+
+const TABS = [
+  { to: "/path", label: "Path", icon: "🗺️", isNew: false },
+  { to: "/phrases", label: "Phrases", icon: "💬", isNew: false },
+  { to: "/stories", label: "Stories", icon: "📖", isNew: true },
+] as const;
+
+export function Wordmark(): ReactElement {
+  return (
+    <Link to="/" className="flex items-center gap-2">
+      <SnailLogo className="h-9 w-12 text-current" />
+      <span className="display-fx text-2xl font-black tracking-tight">LANGSAM</span>
+    </Link>
+  );
+}
+
+export function StreakBadge(): ReactElement {
+  const streak = useStreak();
+  return (
+    <span
+      title={streak.today ? "You practiced today!" : "Practice today to keep your streak"}
+      className={cn("flex items-center gap-1 rounded-full border border-current/20 px-3 py-1 text-sm font-bold", !streak.today && "opacity-60")}
+    >
+      🔥 {streak.count}
+    </span>
+  );
+}
+
+export function AppShell({ children, requireAccent = true }: { children: (accent: AccentId) => ReactNode; requireAccent?: boolean }): ReactElement {
+  const [theme, setTheme] = useTheme();
+  const [accent, , ready] = useAccent();
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    if (requireAccent && ready && accent === null) {
+      void navigate({ to: "/start" });
+    }
+  }, [ready, accent, requireAccent, navigate]);
+
+  const meta = ACCENTS.find((a) => a.id === accent);
+
+  return (
+    <div data-theme={theme} className="themed-page min-h-screen pb-24 text-foreground md:pb-12">
+      <header className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-3 px-5 pt-5">
+        <Wordmark />
+        <div className="flex items-center gap-2">
+          <StreakBadge />
+          {meta !== undefined && (
+            <Link to="/start" className="rounded-full border border-current/20 px-3 py-1 text-sm font-bold" title="Change accent">
+              {meta.flag}
+            </Link>
+          )}
+        </div>
+      </header>
+      <div className="mx-auto mt-3 max-w-3xl px-5">
+        <ThemeSwitcher value={theme} onChange={setTheme} />
+      </div>
+      <nav className="mx-auto mt-5 hidden max-w-3xl gap-2 px-5 md:flex">
+        {TABS.map((t) => (
+          <Link
+            key={t.to}
+            to={t.to}
+            className="flex items-center gap-2 rounded-full px-4 py-2 font-bold transition hover:bg-accent/40"
+            activeProps={{ className: "bg-foreground text-background hover:bg-foreground" }}
+          >
+            {t.icon} {t.label}
+            {t.isNew && <span className="rounded-full bg-tomato px-1.5 text-[10px] font-black uppercase text-primary-foreground">New</span>}
+          </Link>
+        ))}
+      </nav>
+      <main className="mx-auto max-w-3xl px-5 pt-6">{accent === null ? null : children(accent)}</main>
+      <nav className="fixed inset-x-0 bottom-0 z-30 flex justify-around border-t border-border bg-card/95 py-2 text-card-foreground backdrop-blur md:hidden">
+        {TABS.map((t) => (
+          <Link key={t.to} to={t.to} className="relative flex flex-col items-center px-4 text-xs font-bold opacity-60" activeProps={{ className: "opacity-100 text-primary" }}>
+            <span className="text-xl">{t.icon}</span>
+            {t.label}
+            {t.isNew && <span className="absolute -top-1 right-1 h-2 w-2 rounded-full bg-tomato" />}
+          </Link>
+        ))}
+      </nav>
+    </div>
+  );
+}

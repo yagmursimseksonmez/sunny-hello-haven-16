@@ -257,3 +257,51 @@
 }
 [data-theme="bizum"] h1.display-fx { font-weight: 500; letter-spacing: -0.02em; }
 [data-theme="bizum"] h1.display-fx em { background: linear-gradient(90deg, oklch(0.88 0.16 90), oklch(0.75 0.13 180)); -webkit-background-clip: text; background-clip: text; color: transparent; font-style: normal; font-weight: 700; }
+
+.confetti-piece { animation: confetti-fall 2.4s cubic-bezier(0.3, 0.6, 0.5, 1) forwards; }
+@keyframes confetti-fall {
+  0% { transform: translateY(0) rotate(0); opacity: 1; }
+  100% { transform: translateY(115vh) rotate(540deg); opacity: 0.2; }
+}
+
+/* LANGSAM signature — soft study-app gradients, bold condensed headlines, black pills */
+[data-theme="langsam"] {
+  --display-font: "Bricolage Grotesque", sans-serif; --body-font: "DM Sans", sans-serif;
+  --background: oklch(0.98 0.01 80); --foreground: oklch(0.18 0.01 60); --card: oklch(1 0 0 / 0.82); --card-foreground: oklch(0.18 0.01 60);
+  --primary: oklch(0.18 0.01 60); --primary-foreground: oklch(0.99 0 0); --secondary: oklch(0.95 0.04 70); --secondary-foreground: oklch(0.25 0.02 60);
+  --muted: oklch(0.93 0.01 80); --muted-foreground: oklch(0.5 0.02 60); --accent: oklch(0.94 0.02 80); --border: oklch(0.9 0.01 80); --tomato: oklch(0.65 0.2 35);
+  --page-bg: radial-gradient(60% 40% at 15% 5%, oklch(0.9 0.08 55 / 0.7), transparent 70%), radial-gradient(50% 40% at 90% 20%, oklch(0.9 0.06 240 / 0.6), transparent 70%), radial-gradient(60% 50% at 60% 100%, oklch(0.92 0.07 20 / 0.5), transparent 70%), oklch(0.98 0.01 80);
+  --card-shadow: 0 1px 0 oklch(1 0 0) inset, 0 20px 50px -24px oklch(0.4 0.05 50 / 0.35); --radius: 1.75rem;
+}
+[data-theme="langsam"] .themed-card { backdrop-filter: blur(16px); border: 1px solid oklch(1 0 0 / 0.9); }
+[data-theme="langsam"] h1.display-fx { font-weight: 800; letter-spacing: -0.045em; font-stretch: 75%; }
+[data-theme="langsam"] h1.display-fx em { color: var(--tomato); font-style: normal; }
+
+/* Toyto+ — the packaging look, pushed further */
+[data-theme="toyto2"] {
+  --display-font: "Space Grotesk", sans-serif; --body-font: "Space Grotesk", sans-serif;
+  --background: oklch(0.5 0.13 45); --foreground: oklch(0.95 0.025 85); --card: oklch(0.94 0.02 85); --card-foreground: oklch(0.13 0.01 60);
+  --primary: oklch(0.13 0.01 60); --primary-foreground: oklch(0.94 0.02 85); --secondary: oklch(0.88 0.03 80); --secondary-foreground: oklch(0.13 0.01 60);
+  --muted: oklch(0.85 0.03 80); --muted-foreground: oklch(0.88 0.04 70); --accent: oklch(0.58 0.13 45); --border: oklch(0.13 0.01 60); --tomato: oklch(0.56 0.22 27);
+  --page-bg: linear-gradient(160deg, oklch(0.52 0.13 45), oklch(0.42 0.12 40));
+  --card-shadow: 18px 22px 0 -2px oklch(0.3 0.09 40 / 0.55); --radius: 0.15rem;
+}
+[data-theme="toyto2"] .themed-card { border: 2px solid oklch(0.13 0.01 60); position: relative; }
+[data-theme="toyto2"] article.themed-card::after { content: "LANGSAM"; position: absolute; right: -0.12em; top: 0.4em; writing-mode: vertical-rl; font-family: "Space Grotesk", sans-serif; font-weight: 700; font-size: 2.6rem; letter-spacing: -0.06em; color: oklch(0.13 0.01 60); opacity: 0.9; pointer-events: none; }
+[data-theme="toyto2"] article.themed-card > * { padding-right: 2.5rem; }
+[data-theme="toyto2"] h1.display-fx { font-weight: 700; letter-spacing: -0.07em; line-height: 0.82; text-transform: lowercase; }
+[data-theme="toyto2"] h1.display-fx em { font-style: normal; background: var(--tomato); color: var(--card); padding: 0 0.12em; }
+[data-theme="toyto2"] .display-fx { letter-spacing: -0.05em; }
+
+/* Escola + Natureza — flat bento of lime, sky, orange; rounded heavy lowercase */
+[data-theme="escola"] {
+  --display-font: "Baloo 2", sans-serif; --body-font: "Nunito", sans-serif;
+  --background: oklch(0.7 0.1 245); --foreground: oklch(0.27 0.08 150); --card: oklch(0.93 0.17 125); --card-foreground: oklch(0.27 0.08 150);
+  --primary: oklch(0.72 0.19 55); --primary-foreground: oklch(0.99 0.01 100); --secondary: oklch(0.84 0.23 145); --secondary-foreground: oklch(0.25 0.08 150);
+  --muted: oklch(0.85 0.12 130); --muted-foreground: oklch(0.32 0.07 150); --accent: oklch(0.88 0.2 140); --border: oklch(0.27 0.08 150); --tomato: oklch(0.66 0.21 45);
+  --page-bg: oklch(0.7 0.1 245);
+  --card-shadow: none; --radius: 1.4rem;
+}
+[data-theme="escola"] .display-fx { font-weight: 800; letter-spacing: -0.02em; }
+[data-theme="escola"] h1.display-fx { text-transform: lowercase; line-height: 0.9; }
+[data-theme="escola"] h1.display-fx em { font-style: normal; color: oklch(0.93 0.17 125); }

@@ -1,0 +1,57 @@
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import type { ReactElement } from "react";
+
+import { Wordmark } from "@/components/AppShell";
+import { Mascot } from "@/components/Mascot";
+import { useTheme } from "@/components/ThemeSwitcher";
+import { ACCENTS } from "@/content/stories";
+import { useAccent } from "@/lib/prefs";
+import { cn } from "@/lib/utils";
+
+export const Route = createFileRoute("/start")({
+  head: () => ({
+    meta: [
+      { title: "Pick your accent — LANGSAM" },
+      { name: "description", content: "Choose the accent you understand and LANGSAM will spell German the way you hear it." },
+      { property: "og:title", content: "Pick your accent — LANGSAM" },
+      { property: "og:description", content: "Choose the accent you understand." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
+  component: Start,
+});
+
+function Start(): ReactElement {
+  const [theme] = useTheme();
+  const [accent, setAccent] = useAccent();
+  const navigate = useNavigate();
+  return (
+    <div data-theme={theme} className="themed-page min-h-screen px-5 pb-16 pt-5 text-foreground">
+      <div className="mx-auto max-w-3xl">
+        <Wordmark />
+        <Mascot mood="think" say="Which accent do your ears understand best?" className="mt-10" />
+        <h1 className="display-fx mt-6 text-4xl font-black md:text-5xl">Pick your accent</h1>
+        <div className="mt-8 grid grid-cols-2 gap-3 md:grid-cols-4">
+          {ACCENTS.map((a) => (
+            <button
+              key={a.id}
+              type="button"
+              onClick={() => {
+                setAccent(a.id);
+                void navigate({ to: "/stories" });
+              }}
+              className={cn(
+                "themed-card flex flex-col items-center gap-2 rounded-[var(--radius)] border-2 bg-card p-5 font-bold text-card-foreground transition hover:-translate-y-1",
+                accent === a.id ? "border-primary" : "border-transparent",
+              )}
+            >
+              <span className="text-5xl">{a.flag}</span>
+              {a.label}
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}

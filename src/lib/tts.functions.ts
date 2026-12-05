@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 
-import { allGermanTexts } from "@/lib/phrases";
+import { allGermanTexts } from "@/lib/allowed-texts";
 import { ALLOWED_SPEEDS, allVoiceIds } from "@/lib/voices";
 
 interface TtsInput {

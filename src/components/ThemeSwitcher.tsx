@@ -4,6 +4,7 @@ import type { ReactElement } from "react";
 import { cn } from "@/lib/utils";
 
 export const THEMES = [
+  { id: "langsam", label: "LANGSAM", swatch: ["#fbe3cf", "#1d1a17"] },
   { id: "original", label: "Original", swatch: ["#f5efe2", "#e0573a"] },
   { id: "coinlist", label: "CoinList", swatch: ["#ffffff", "#111111"] },
   { id: "remote", label: "Remote", swatch: ["#1f5fe0", "#b6f03a"] },
@@ -11,6 +12,8 @@ export const THEMES = [
   { id: "phs", label: "PHS", swatch: ["#a3195b", "#f3ead3"] },
   { id: "neworbit", label: "New Orbit", swatch: ["#e0201c", "#111111"] },
   { id: "bizum", label: "Bizum", swatch: ["#121418", "#f3c43c"] },
+  { id: "toyto2", label: "Toyto+", swatch: ["#a5501f", "#111111"] },
+  { id: "escola", label: "Escola", swatch: ["#c8f560", "#5aa0e0"] },
 ] as const;
 
 export type ThemeId = (typeof THEMES)[number]["id"];
@@ -20,7 +23,7 @@ function isThemeId(value: string | null): value is ThemeId {
 }
 
 export function useTheme(): [ThemeId, (t: ThemeId) => void] {
-  const [theme, setTheme] = useState<ThemeId>("original");
+  const [theme, setTheme] = useState<ThemeId>("langsam");
   useEffect(() => {
     const saved = window.localStorage.getItem("langsim-theme");
     if (isThemeId(saved)) {
