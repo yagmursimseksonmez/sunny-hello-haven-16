@@ -4,7 +4,7 @@ import type { ReactElement, ReactNode } from "react";
 
 import { Flag } from "@/components/Flag";
 import { SnailLogo } from "@/components/Logo";
-import { ThemeSwitcher, useTheme } from "@/components/ThemeSwitcher";
+import { useTheme } from "@/components/ThemeSwitcher";
 import { ACCENTS } from "@/content/stories";
 import type { AccentId } from "@/content/types";
 import { supabase } from "@/integrations/supabase/client";
@@ -64,7 +64,7 @@ export function AccountButton(): ReactElement {
 }
 
 export function AppShell({ children, requireAccent = true }: { children: (accent: AccentId) => ReactNode; requireAccent?: boolean }): ReactElement {
-  const [theme, setTheme] = useTheme();
+  const [theme] = useTheme();
   const [accent, , ready] = useAccent();
   const navigate = useNavigate();
 
@@ -91,9 +91,6 @@ export function AppShell({ children, requireAccent = true }: { children: (accent
           )}
         </div>
       </header>
-      <div className="mx-auto mt-3 max-w-3xl px-5">
-        <ThemeSwitcher value={theme} onChange={setTheme} />
-      </div>
       <nav className="mx-auto mt-5 hidden max-w-3xl gap-2 px-5 md:flex">
         {TABS.map((t) => (
           <Link

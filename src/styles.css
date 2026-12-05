@@ -194,69 +194,6 @@
 [data-theme="coinlist"] h1.display-fx { background: linear-gradient(100deg, oklch(0.15 0 0) 10%, oklch(0.75 0 0) 35%, oklch(0.2 0 0) 55%, oklch(0.8 0 0) 75%, oklch(0.15 0 0) 95%); -webkit-background-clip: text; background-clip: text; color: transparent; }
 [data-theme="coinlist"] h1.display-fx em { color: transparent; }
 
-/* 2 — Remote: electric blue + lime */
-[data-theme="remote"] {
-  --display-font: "Rubik", sans-serif; --body-font: "Inter Tight", sans-serif;
-  --background: oklch(0.45 0.2 260); --foreground: oklch(0.99 0 0); --card: oklch(0.99 0.005 250); --card-foreground: oklch(0.25 0.12 262);
-  --primary: oklch(0.88 0.22 128); --primary-foreground: oklch(0.25 0.12 262); --secondary: oklch(0.93 0.04 250); --secondary-foreground: oklch(0.25 0.12 262);
-  --muted: oklch(0.85 0.05 250); --muted-foreground: oklch(0.85 0.06 250); --accent: oklch(0.55 0.2 258); --border: oklch(0.7 0.12 255); --tomato: oklch(0.62 0.23 25);
-  --page-bg: linear-gradient(180deg, oklch(0.32 0.17 263) 0%, oklch(0.55 0.2 255) 60%, oklch(0.75 0.13 230) 100%);
-  --card-shadow: 0 40px 80px -30px oklch(0.2 0.15 262 / 0.6); --radius: 2rem;
-}
-[data-theme="remote"] h1.display-fx { font-weight: 800; letter-spacing: -0.03em; }
-[data-theme="remote"] .themed-card .text-muted-foreground { color: oklch(0.5 0.08 260); }
-[data-theme="remote"] .themed-card .text-primary { color: oklch(0.45 0.2 260); }
-
-/* 3 — Toyto: rust + cream packaging */
-[data-theme="toyto"] {
-  --display-font: "Space Grotesk", sans-serif; --body-font: "Space Grotesk", sans-serif;
-  --background: oklch(0.48 0.12 45); --foreground: oklch(0.95 0.02 85); --card: oklch(0.93 0.02 85); --card-foreground: oklch(0.15 0.01 60);
-  --primary: oklch(0.15 0.01 60); --primary-foreground: oklch(0.93 0.02 85); --secondary: oklch(0.87 0.03 80); --secondary-foreground: oklch(0.15 0.01 60);
-  --muted: oklch(0.6 0.1 45); --muted-foreground: oklch(0.85 0.04 70); --accent: oklch(0.55 0.12 45); --border: oklch(0.65 0.09 50); --tomato: oklch(0.55 0.22 27);
-  --page-bg: oklch(0.48 0.12 45);
-  --card-shadow: 24px 24px 40px -10px oklch(0.25 0.08 40 / 0.6); --radius: 0.25rem;
-}
-[data-theme="toyto"] h1.display-fx { font-weight: 700; letter-spacing: -0.06em; line-height: 0.85; }
-[data-theme="toyto"] .themed-card .text-muted-foreground { color: oklch(0.45 0.02 60); }
-[data-theme="toyto"] h1.display-fx em { color: var(--card-foreground); background: var(--card); padding: 0 0.15em; font-style: normal; }
-
-/* 4 — PHS: magenta poster + cream + forest */
-[data-theme="phs"] {
-  --display-font: "Alfa Slab One", serif; --body-font: "Work Sans", sans-serif; --display-case: uppercase;
-  --background: oklch(0.45 0.18 355); --foreground: oklch(0.95 0.03 85); --card: oklch(0.95 0.03 85); --card-foreground: oklch(0.28 0.06 165);
-  --primary: oklch(0.45 0.18 355); --primary-foreground: oklch(0.95 0.03 85); --secondary: oklch(0.88 0.06 140); --secondary-foreground: oklch(0.28 0.06 165);
-  --muted: oklch(0.55 0.15 355); --muted-foreground: oklch(0.88 0.05 30); --accent: oklch(0.52 0.17 355); --border: oklch(0.65 0.12 355); --tomato: oklch(0.6 0.22 30);
-  --page-bg: oklch(0.45 0.18 355);
-  --card-shadow: 0 0 0 10px oklch(0.85 0.07 80), 0 0 0 12px oklch(0.28 0.06 165); --radius: 0.4rem;
-}
-[data-theme="phs"] h1.display-fx { letter-spacing: 0.01em; line-height: 0.95; }
-[data-theme="phs"] h1.display-fx em { color: oklch(0.88 0.1 140); font-style: normal; }
-[data-theme="phs"] .themed-card .text-muted-foreground { color: oklch(0.45 0.05 165); }
-
-/* 5 — New Orbit: signal red + dot matrix mono */
-[data-theme="neworbit"] {
-  --display-font: "JetBrains Mono", monospace; --body-font: "IBM Plex Sans", sans-serif;
-  --background: oklch(0.55 0.24 27); --foreground: oklch(0.99 0 0); --card: oklch(0.14 0.02 25); --card-foreground: oklch(0.98 0 0);
-  --primary: oklch(0.62 0.25 27); --primary-foreground: oklch(0.99 0 0); --secondary: oklch(0.24 0.05 25); --secondary-foreground: oklch(0.95 0 0);
-  --muted: oklch(0.3 0.05 25); --muted-foreground: oklch(0.85 0.05 25); --accent: oklch(0.45 0.2 27); --border: oklch(0.7 0.15 27); --tomato: oklch(0.72 0.2 30);
-  --page-bg: radial-gradient(circle, oklch(1 0 0 / 0.18) 1.5px, transparent 2px) 0 0 / 22px 22px, radial-gradient(ellipse at 30% 0%, oklch(0.62 0.25 27), oklch(0.38 0.18 25));
-  --card-shadow: 0 0 0 1px oklch(1 0 0 / 0.15), 0 40px 80px -20px oklch(0.1 0.05 25 / 0.8); --radius: 0.75rem;
-}
-[data-theme="neworbit"] h1.display-fx { font-weight: 700; letter-spacing: -0.05em; }
-[data-theme="neworbit"] h1.display-fx em { color: oklch(0.14 0.02 25); }
-[data-theme="neworbit"] .themed-card .text-muted-foreground { color: oklch(0.7 0.03 25); }
-
-/* 6 — Bizum: night + gold-to-teal glow */
-[data-theme="bizum"] {
-  --display-font: "Outfit", sans-serif; --body-font: "Outfit", sans-serif;
-  --background: oklch(0.13 0.01 260); --foreground: oklch(0.97 0.02 90); --card: oklch(0.19 0.015 260); --card-foreground: oklch(0.97 0.02 90);
-  --primary: oklch(0.85 0.16 85); --primary-foreground: oklch(0.15 0.01 260); --secondary: oklch(0.27 0.03 200); --secondary-foreground: oklch(0.95 0.03 180);
-  --muted: oklch(0.28 0.01 260); --muted-foreground: oklch(0.72 0.02 260); --accent: oklch(0.25 0.02 260); --border: oklch(0.32 0.02 260); --tomato: oklch(0.7 0.2 35);
-  --page-bg: radial-gradient(ellipse at 80% -10%, oklch(0.5 0.1 190 / 0.35), transparent 50%), radial-gradient(ellipse at 0% 100%, oklch(0.7 0.15 85 / 0.2), transparent 50%), oklch(0.13 0.01 260);
-  --card-shadow: 0 0 0 1px oklch(0.85 0.16 85 / 0.25), 0 30px 80px -20px oklch(0.75 0.14 150 / 0.35); --radius: 1.5rem;
-}
-[data-theme="bizum"] h1.display-fx { font-weight: 500; letter-spacing: -0.02em; }
-[data-theme="bizum"] h1.display-fx em { background: linear-gradient(90deg, oklch(0.88 0.16 90), oklch(0.75 0.13 180)); -webkit-background-clip: text; background-clip: text; color: transparent; font-style: normal; font-weight: 700; }
 
 .confetti-piece { animation: confetti-fall 2.4s cubic-bezier(0.3, 0.6, 0.5, 1) forwards; }
 @keyframes confetti-fall {
@@ -264,47 +201,6 @@
   100% { transform: translateY(115vh) rotate(540deg); opacity: 0.2; }
 }
 
-/* LANGSAM signature — soft study-app gradients, bold condensed headlines, black pills */
-[data-theme="langsam"] {
-  --display-font: "Bricolage Grotesque", sans-serif; --body-font: "DM Sans", sans-serif;
-  --background: oklch(0.98 0.01 80); --foreground: oklch(0.18 0.01 60); --card: oklch(1 0 0 / 0.82); --card-foreground: oklch(0.18 0.01 60);
-  --primary: oklch(0.18 0.01 60); --primary-foreground: oklch(0.99 0 0); --secondary: oklch(0.95 0.04 70); --secondary-foreground: oklch(0.25 0.02 60);
-  --muted: oklch(0.93 0.01 80); --muted-foreground: oklch(0.5 0.02 60); --accent: oklch(0.94 0.02 80); --border: oklch(0.9 0.01 80); --tomato: oklch(0.65 0.2 35);
-  --page-bg: radial-gradient(60% 40% at 15% 5%, oklch(0.9 0.08 55 / 0.7), transparent 70%), radial-gradient(50% 40% at 90% 20%, oklch(0.9 0.06 240 / 0.6), transparent 70%), radial-gradient(60% 50% at 60% 100%, oklch(0.92 0.07 20 / 0.5), transparent 70%), oklch(0.98 0.01 80);
-  --card-shadow: 0 1px 0 oklch(1 0 0) inset, 0 20px 50px -24px oklch(0.4 0.05 50 / 0.35); --radius: 1.75rem;
-}
-[data-theme="langsam"] .themed-card { backdrop-filter: blur(16px); border: 1px solid oklch(1 0 0 / 0.9); }
-[data-theme="langsam"] h1.display-fx { font-weight: 800; letter-spacing: -0.045em; font-stretch: 75%; }
-[data-theme="langsam"] h1.display-fx em { color: var(--tomato); font-style: normal; }
-
-/* Toyto+ — the packaging look, pushed further */
-[data-theme="toyto2"] {
-  --display-font: "Space Grotesk", sans-serif; --body-font: "Space Grotesk", sans-serif;
-  --background: oklch(0.5 0.13 45); --foreground: oklch(0.95 0.025 85); --card: oklch(0.94 0.02 85); --card-foreground: oklch(0.13 0.01 60);
-  --primary: oklch(0.13 0.01 60); --primary-foreground: oklch(0.94 0.02 85); --secondary: oklch(0.88 0.03 80); --secondary-foreground: oklch(0.13 0.01 60);
-  --muted: oklch(0.85 0.03 80); --muted-foreground: oklch(0.88 0.04 70); --accent: oklch(0.58 0.13 45); --border: oklch(0.13 0.01 60); --tomato: oklch(0.56 0.22 27);
-  --page-bg: linear-gradient(160deg, oklch(0.52 0.13 45), oklch(0.42 0.12 40));
-  --card-shadow: 18px 22px 0 -2px oklch(0.3 0.09 40 / 0.55); --radius: 0.15rem;
-}
-[data-theme="toyto2"] .themed-card { border: 2px solid oklch(0.13 0.01 60); position: relative; }
-[data-theme="toyto2"] article.themed-card::after { content: "LANGSAM"; position: absolute; right: -0.12em; top: 0.4em; writing-mode: vertical-rl; font-family: "Space Grotesk", sans-serif; font-weight: 700; font-size: 2.6rem; letter-spacing: -0.06em; color: oklch(0.13 0.01 60); opacity: 0.9; pointer-events: none; }
-[data-theme="toyto2"] article.themed-card > * { padding-right: 2.5rem; }
-[data-theme="toyto2"] h1.display-fx { font-weight: 700; letter-spacing: -0.07em; line-height: 0.82; text-transform: lowercase; }
-[data-theme="toyto2"] h1.display-fx em { font-style: normal; background: var(--tomato); color: var(--card); padding: 0 0.12em; }
-[data-theme="toyto2"] .display-fx { letter-spacing: -0.05em; }
-
-/* Escola + Natureza — flat bento of lime, sky, orange; rounded heavy lowercase */
-[data-theme="escola"] {
-  --display-font: "Baloo 2", sans-serif; --body-font: "Nunito", sans-serif;
-  --background: oklch(0.7 0.1 245); --foreground: oklch(0.27 0.08 150); --card: oklch(0.93 0.17 125); --card-foreground: oklch(0.27 0.08 150);
-  --primary: oklch(0.72 0.19 55); --primary-foreground: oklch(0.99 0.01 100); --secondary: oklch(0.84 0.23 145); --secondary-foreground: oklch(0.25 0.08 150);
-  --muted: oklch(0.85 0.12 130); --muted-foreground: oklch(0.32 0.07 150); --accent: oklch(0.88 0.2 140); --border: oklch(0.27 0.08 150); --tomato: oklch(0.66 0.21 45);
-  --page-bg: oklch(0.7 0.1 245);
-  --card-shadow: none; --radius: 1.4rem;
-}
-[data-theme="escola"] .display-fx { font-weight: 800; letter-spacing: -0.02em; }
-[data-theme="escola"] h1.display-fx { text-transform: lowercase; line-height: 0.9; }
-[data-theme="escola"] h1.display-fx em { font-style: normal; color: oklch(0.93 0.17 125); }
 
 /* Interaction layer — consistent press, hover and focus feedback everywhere */
 @layer base {
