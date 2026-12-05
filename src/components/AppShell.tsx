@@ -6,7 +6,9 @@ import { SnailLogo } from "@/components/Logo";
 import { ThemeSwitcher, useTheme } from "@/components/ThemeSwitcher";
 import { ACCENTS } from "@/content/stories";
 import type { AccentId } from "@/content/types";
+import { supabase } from "@/integrations/supabase/client";
 import { useAccent, useStreak } from "@/lib/prefs";
+import { useUser } from "@/lib/session";
 import { cn } from "@/lib/utils";
 
 const TABS = [
@@ -36,6 +38,30 @@ export function StreakBadge(): ReactElement {
   );
 }
 
+export function AccountButton(): ReactElement {
+  const user = useUser();
+  if (user === null) {
+    return (
+      <Link to="/auth" className="rounded-full bg-foreground px-3 py-1 text-sm font-bold text-background">
+        Log in
+      </Link>
+    );
+  }
+  const initial = (user.email ?? "?").slice(0, 1).toUpperCase();
+  return (
+    <button
+      type="button"
+      title={`Signed in as ${user.email ?? ""} — click to log out`}
+      onClick={() => {
+        void supabase.auth.signOut();
+      }}
+      className="flex h-8 w-8 items-center justify-center rounded-full bg-foreground text-sm font-black text-background"
+    >
+      {initial}
+    </button>
+  );
+}
+
 export function AppShell({ children, requireAccent = true }: { children: (accent: AccentId) => ReactNode; requireAccent?: boolean }): ReactElement {
   const [theme, setTheme] = useTheme();
   const [accent, , ready] = useAccent();
@@ -55,6 +81,7 @@ export function AppShell({ children, requireAccent = true }: { children: (accent
         <Wordmark />
         <div className="flex items-center gap-2">
           <StreakBadge />
+          <AccountButton />
           {meta !== undefined && (
             <Link to="/start" className="rounded-full border border-current/20 px-3 py-1 text-sm font-bold" title="Change accent">
               {meta.flag}

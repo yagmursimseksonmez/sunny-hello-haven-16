@@ -31,8 +31,8 @@ function Landing(): ReactElement {
     <div data-theme={theme} className="themed-page min-h-screen text-foreground">
       <header className="mx-auto flex max-w-5xl items-center justify-between px-5 pt-5">
         <Wordmark />
-        <Link to="/start" className="rounded-full border-2 border-current px-4 py-1.5 text-sm font-bold">
-          I already have an accent
+        <Link to="/auth" search={{ mode: "login" }} className="rounded-full border-2 border-current px-4 py-1.5 text-sm font-bold">
+          Log in
         </Link>
       </header>
       <section className="mx-auto grid max-w-5xl items-center gap-10 px-5 py-14 md:grid-cols-[1.2fr_1fr] md:py-24">
@@ -45,8 +45,8 @@ function Landing(): ReactElement {
             <Link to="/start" className="rounded-2xl bg-primary px-10 py-4 text-center text-xl font-black uppercase tracking-wide text-primary-foreground shadow-[0_6px_0_color-mix(in_oklab,var(--primary)_60%,black)] transition active:translate-y-1 active:shadow-none">
               Start
             </Link>
-            <Link to="/stories" className="rounded-2xl border-2 border-current px-8 py-4 text-center text-lg font-bold">
-              Browse stories
+            <Link to="/auth" search={{ mode: "login" }} className="rounded-2xl border-2 border-current px-8 py-4 text-center text-lg font-bold">
+              I already have an account
             </Link>
           </div>
         </div>

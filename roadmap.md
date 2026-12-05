@@ -6,3 +6,4 @@
 - [x] Name LANGSAM (caps) everywhere; accent chips bold; fix invisible selected-phrase/coming-soon text on Remote look
 - [ ] Login + sign up (Duolingo-style landing: Get started / I already have an account; save streak + progress per account)
 - [x] Analyze Escola Natureza (rebrand.gallery/bento/escola-natureza) and add it as a look
+- [ ] Design system proposal (minimal first, then playful) + full UI check: fix UI issues to industry standard, add interactive micro-interactions

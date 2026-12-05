@@ -11,15 +11,23 @@ export function useAccent(): [AccentId | null, (a: AccentId) => void, boolean] {
   const [accent, setAccent] = useState<AccentId | null>(null);
   const [ready, setReady] = useState(false);
   useEffect(() => {
-    const saved = window.localStorage.getItem(ACCENT_KEY);
-    if (isAccentId(saved)) {
-      setAccent(saved);
+    function sync(): void {
+      const saved = window.localStorage.getItem(ACCENT_KEY);
+      if (isAccentId(saved)) {
+        setAccent(saved);
+      }
+      setReady(true);
     }
-    setReady(true);
+    sync();
+    window.addEventListener("langsam-progress", sync);
+    return (): void => {
+      window.removeEventListener("langsam-progress", sync);
+    };
   }, []);
   function update(a: AccentId): void {
     setAccent(a);
     window.localStorage.setItem(ACCENT_KEY, a);
+    window.dispatchEvent(new Event("langsam-sync"));
   }
   return [accent, update, ready];
 }
@@ -46,7 +54,14 @@ function readProgress(): Record<string, Array<number>> {
 export function useProgress(): [Progress, (storyKey: string, step: number) => boolean] {
   const [progress, setProgress] = useState<Progress>({});
   useEffect(() => {
-    setProgress(readProgress());
+    function sync(): void {
+      setProgress(readProgress());
+    }
+    sync();
+    window.addEventListener("langsam-progress", sync);
+    return (): void => {
+      window.removeEventListener("langsam-progress", sync);
+    };
   }, []);
   // Marks a step visited; returns true when it is the first visit.
   function mark(storyKey: string, step: number): boolean {
@@ -59,6 +74,7 @@ export function useProgress(): [Progress, (storyKey: string, step: number) => bo
     window.localStorage.setItem(PROGRESS_KEY, JSON.stringify(next));
     setProgress(next);
     recordActivity();
+    window.dispatchEvent(new Event("langsam-sync"));
     return true;
   }
   return [progress, mark];
@@ -106,6 +122,7 @@ export function recordActivity(): void {
   const next = { count: s.count + 1, last: dayString(new Date()) };
   window.localStorage.setItem(STREAK_KEY, JSON.stringify(next));
   window.dispatchEvent(new Event("langsam-streak"));
+  window.dispatchEvent(new Event("langsam-sync"));
 }
 
 export function useStreak(): Streak {
