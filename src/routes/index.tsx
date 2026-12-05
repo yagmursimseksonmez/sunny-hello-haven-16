@@ -1,24 +1,25 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useRef, useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
+import { useEffect, useRef, useState } from "react";
 import type { ReactElement } from "react";
 
-import { ACCENTS, PHRASES, STEP_NAMES } from "@/lib/phrases";
-import type { AccentId } from "@/lib/phrases";
+import { SnailLogo } from "@/components/Logo";
+import { ACCENTS, COMING_SOON, PHRASES, STEP_NAMES, parseBridge } from "@/lib/phrases";
+import type { AccentId, Segment } from "@/lib/phrases";
+import { getClipUrl } from "@/lib/tts.functions";
 import { cn } from "@/lib/utils";
+import { ACCENT_VOICES, NATIVE_VOICE } from "@/lib/voices";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Accent Bridge — speak German from your own accent" },
+      { title: "Langsim 🐌 — German, at your speed" },
       {
         name: "description",
-        content: "Practice German in 3 steps, starting from how your Turkish, Hindi or Polish accent already sounds.",
+        content: "See and hear German the way your Turkish, Hindi or Polish accent does, then slowly fade into real German.",
       },
-      { property: "og:title", content: "Accent Bridge — speak German from your own accent" },
-      {
-        property: "og:description",
-        content: "Start with your own sounds and move toward real German in 3 steps.",
-      },
+      { property: "og:title", content: "Langsim 🐌 — German, at your speed" },
+      { property: "og:description", content: "German, at your speed. In an accent you get." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -26,17 +27,102 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
-const RATES = [0.6, 0.8, 1];
+function graphemes(text: string): Array<string> {
+  const seg = new Intl.Segmenter(undefined, { granularity: "grapheme" });
+  return Array.from(seg.segment(text), (s) => s.segment);
+}
 
-function speak(text: string, step: number): void {
+function Typewriter({ segments, animKey }: { segments: Array<Segment>; animKey: string }): ReactElement {
+  const split = segments.map((s) => ({ ...s, chars: graphemes(s.text) }));
+  const total = split.reduce((n, s) => n + s.chars.length, 0);
+  const [shown, setShown] = useState(total);
+
+  useEffect(() => {
+    setShown(0);
+    const id = window.setInterval(() => {
+      setShown((n) => {
+        if (n >= total) {
+          window.clearInterval(id);
+          return n;
+        }
+        return n + 1;
+      });
+    }, 55);
+    return (): void => {
+      window.clearInterval(id);
+    };
+  }, [animKey, total]);
+
+  let left = shown;
+  return (
+    <span>
+      {split.map((s, i) => {
+        const take = Math.max(0, Math.min(s.chars.length, left));
+        left -= take;
+        return (
+          <span key={i} className={cn(s.marked && "text-tomato underline decoration-tomato/40 decoration-4 underline-offset-8")}>
+            {s.chars.slice(0, take).join("")}
+          </span>
+        );
+      })}
+      {shown < total && <span className="ml-1 inline-block w-[3px] animate-pulse bg-foreground align-baseline">&nbsp;</span>}
+    </span>
+  );
+}
+
+function fallbackSpeak(text: string, speed: number): void {
   if (!("speechSynthesis" in window)) {
     return;
   }
   window.speechSynthesis.cancel();
-  const utter = new SpeechSynthesisUtterance(text);
-  utter.lang = "de-DE";
-  utter.rate = RATES[step] ?? 1;
-  window.speechSynthesis.speak(utter);
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = "de-DE";
+  u.rate = speed;
+  window.speechSynthesis.speak(u);
+}
+
+interface AudioPlayer {
+  play: (id: string, voiceId: string, speed: number, text: string) => Promise<void>;
+  loading: string | null;
+}
+
+function useAudio(): AudioPlayer {
+  const fetchClip = useServerFn(getClipUrl);
+  const cache = useRef(new Map<string, string>());
+  const current = useRef<HTMLAudioElement | null>(null);
+  const [loading, setLoading] = useState<string | null>(null);
+
+  async function play(id: string, voiceId: string, speed: number, text: string): Promise<void> {
+    current.current?.pause();
+    const key = `${voiceId}|${speed}|${text}`;
+    let url = cache.current.get(key) ?? null;
+    if (url === null) {
+      setLoading(id);
+      try {
+        const res = await fetchClip({ data: { voiceId, speed, text } });
+        url = res.url;
+        if (url !== null) {
+          cache.current.set(key, url);
+        }
+      } catch {
+        url = null;
+      }
+      setLoading(null);
+    }
+    if (url === null) {
+      fallbackSpeak(text, speed);
+      return;
+    }
+    const audio = new Audio(url);
+    current.current = audio;
+    try {
+      await audio.play();
+    } catch {
+      fallbackSpeak(text, speed);
+    }
+  }
+
+  return { play, loading };
 }
 
 function Recorder(): ReactElement {
@@ -62,56 +148,76 @@ function Recorder(): ReactElement {
     setRecording(true);
   }
 
-  function stop(): void {
-    recRef.current?.stop();
-    setRecording(false);
-  }
-
   return (
     <div className="flex flex-wrap items-center gap-3">
       <button
         type="button"
         onClick={() => {
           if (recording) {
-            stop();
+            recRef.current?.stop();
+            setRecording(false);
           } else {
             void start();
           }
         }}
         className={cn(
-          "rounded-full border-2 border-foreground px-5 py-2 font-semibold transition",
+          "rounded-full border-2 border-foreground px-5 py-2.5 font-semibold transition",
           recording ? "animate-pulse bg-destructive text-destructive-foreground" : "hover:bg-accent",
         )}
       >
         {recording ? "■ Stop" : "● Record yourself"}
       </button>
-      {url !== null && <audio controls src={url} className="h-10" />}
+      {url !== null && <audio controls src={url} className="h-10 max-w-full" />}
     </div>
   );
 }
+
+const STEP_SPEEDS = [0.8, 0.9, 1];
 
 function Index(): ReactElement {
   const [accent, setAccent] = useState<AccentId>("tr");
   const [phraseIdx, setPhraseIdx] = useState(0);
   const [step, setStep] = useState(0);
+  const [celebrated, setCelebrated] = useState(false);
+  const [showParty, setShowParty] = useState(false);
+  const { play, loading } = useAudio();
+
   const phrase = PHRASES[phraseIdx] ?? PHRASES[0];
   if (phrase === undefined) {
     return <div />;
   }
-  const accentSteps = phrase.steps[accent];
-  const current =
-    step === 2 ? { text: phrase.german, tip: "This is it — the way a native speaker says it." } : accentSteps[step === 0 ? 0 : 1];
+  const sp = phrase.spellings[accent];
+  const voices = ACCENT_VOICES[accent];
+  const segments: Array<Segment> =
+    step === 0 ? [{ text: sp.heard, marked: false }] : step === 1 ? parseBridge(sp.bridge) : [{ text: phrase.german, marked: false }];
+  const stepVoice = step === 0 ? voices.step1 : step === 1 ? voices.step2 : NATIVE_VOICE;
+  const stepSpeed = STEP_SPEEDS[step] ?? 1;
+
+  function goTo(next: number): void {
+    setStep(next);
+    if (next === 2 && !celebrated) {
+      setCelebrated(true);
+      setShowParty(true);
+      window.setTimeout(() => {
+        setShowParty(false);
+      }, 2600);
+    }
+  }
 
   return (
-    <main className="min-h-screen bg-background px-5 py-10 text-foreground md:py-16">
+    <main className="min-h-screen bg-background px-5 py-8 text-foreground md:py-14">
       <div className="mx-auto max-w-3xl">
         <header className="mb-10">
-          <p className="font-mono text-sm uppercase tracking-widest text-primary">Accent Bridge · German</p>
-          <h1 className="mt-3 font-display text-5xl leading-none md:text-7xl">
-            Start from <em className="text-primary">your</em> voice.
+          <div className="flex items-center gap-3">
+            <SnailLogo className="h-12 w-16 text-foreground" />
+            <span className="font-display text-3xl font-bold">Langsim</span>
+            <span className="rounded-full bg-secondary px-2 py-0.5 font-mono text-xs uppercase tracking-widest">langsam = slow</span>
+          </div>
+          <h1 className="mt-6 font-display text-5xl leading-[0.95] md:text-7xl">
+            German, at <em className="text-primary">your</em> speed. In an accent you get.
           </h1>
-          <p className="mt-4 max-w-xl text-lg text-muted-foreground">
-            See German written the way your accent hears it, then cross the bridge to real German in three steps.
+          <p className="mt-4 max-w-xl text-lg text-muted-foreground md:text-xl">
+            See and hear German the way your accent does. Then we slowly fade you into real German.
           </p>
         </header>
 
@@ -134,6 +240,12 @@ function Index(): ReactElement {
                 {a.flag} {a.label}
               </button>
             ))}
+            {COMING_SOON.map((a) => (
+              <span key={a.label} className="flex cursor-not-allowed items-center gap-2 rounded-full border-2 border-dashed border-border px-4 py-2 text-muted-foreground opacity-60">
+                {a.flag} {a.label}
+                <span className="rounded-full bg-muted px-2 text-[10px] font-semibold uppercase tracking-wide">coming soon</span>
+              </span>
+            ))}
           </div>
         </section>
 
@@ -147,50 +259,85 @@ function Index(): ReactElement {
                 setStep(0);
               }}
               className={cn(
-                "shrink-0 rounded-lg border px-3 py-2 text-left text-sm transition",
+                "shrink-0 rounded-lg border px-3 py-2 text-left transition",
                 i === phraseIdx ? "border-primary bg-secondary" : "border-border hover:bg-accent",
               )}
             >
-              <span className="block font-semibold">{p.meaning}</span>
+              <span className="block text-[11px] text-muted-foreground">{p.meaning}</span>
+              <span className="block text-sm font-semibold">{p.german}</span>
             </button>
           ))}
         </section>
 
-        <article className="rounded-3xl border-2 border-foreground bg-card p-6 shadow-[8px_8px_0_var(--foreground)] md:p-10">
-          <ol className="mb-8 grid grid-cols-3 gap-2">
-            {STEP_NAMES.map((name, i) => (
-              <li key={name}>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setStep(i);
-                  }}
-                  className="w-full text-left"
-                >
-                  <div className={cn("h-2 rounded-full transition", i <= step ? "bg-primary" : "bg-muted")} />
-                  <span className={cn("mt-2 block text-xs font-semibold md:text-sm", i === step ? "text-foreground" : "text-muted-foreground")}>
+        <article className="relative overflow-hidden rounded-3xl border-2 border-foreground bg-card p-6 shadow-[8px_8px_0_var(--foreground)] md:p-10">
+          {showParty && (
+            <div className="pointer-events-none absolute inset-x-0 top-4 z-10 flex justify-center">
+              <span className="animate-in zoom-in fade-in rounded-full bg-foreground px-5 py-2 font-display text-xl text-background shadow-lg">
+                You made it 🎉
+              </span>
+            </div>
+          )}
+
+          <div className="mb-8">
+            <div className="relative h-2 rounded-full bg-muted">
+              <div className="absolute inset-y-0 left-0 rounded-full bg-primary transition-all duration-700 ease-out" style={{ width: `${((step + 1) / 3) * 100}%` }} />
+            </div>
+            <ol className="mt-2 grid grid-cols-3 gap-2">
+              {STEP_NAMES.map((name, i) => (
+                <li key={name}>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      goTo(i);
+                    }}
+                    className={cn("w-full text-left text-xs font-semibold md:text-sm", i === step ? "text-foreground" : "text-muted-foreground")}
+                  >
                     {i + 1}. {name}
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ol>
+                  </button>
+                </li>
+              ))}
+            </ol>
+          </div>
 
           <p className="text-sm text-muted-foreground">“{phrase.meaning}”</p>
-          <p key={`${accent}-${phrase.id}-${step}`} className="mt-2 animate-in fade-in slide-in-from-bottom-2 font-display text-5xl md:text-6xl">
-            {current?.text}
+          <p className={cn("mt-2 min-h-[1.2em] font-display leading-tight", step === 2 ? "text-5xl md:text-7xl" : "text-4xl md:text-6xl")}>
+            <Typewriter segments={segments} animKey={`${accent}-${phrase.id}-${step}`} />
           </p>
-          <p className="mt-4 rounded-xl bg-secondary p-4 text-secondary-foreground">💡 {current?.tip}</p>
+
+          {step === 0 && <p className="mt-4 text-muted-foreground">This is how your accent hears it. Say it the way it looks.</p>}
+          {step === 1 && (
+            <div className="mt-5 rounded-xl bg-secondary p-4 text-secondary-foreground">
+              <p className="text-lg">💡 {sp.tip.native}</p>
+              <p className="mt-1 text-sm opacity-70">{sp.tip.english}</p>
+            </div>
+          )}
+          {step === 2 && <p className="mt-4 text-muted-foreground">This is real German — the way a native speaker says it.</p>}
 
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <button
               type="button"
               onClick={() => {
-                speak(phrase.german, step);
+                void play("listen", stepVoice, stepSpeed, phrase.german);
               }}
-              className="rounded-full bg-primary px-5 py-2 font-semibold text-primary-foreground transition hover:opacity-90"
+              className={cn(
+                "relative overflow-hidden rounded-full bg-primary px-5 py-2.5 font-semibold text-primary-foreground transition hover:opacity-90",
+                loading === "listen" && "shimmer",
+              )}
             >
-              ▶ Listen {step < 2 ? "(slow)" : ""}
+              ▶ Listen
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                void play("repeat", NATIVE_VOICE, 0.9, phrase.german);
+              }}
+              className={cn(
+                "relative flex items-center gap-2 overflow-hidden rounded-full bg-foreground px-5 py-2.5 font-semibold text-background transition hover:opacity-90",
+                loading === "repeat" && "shimmer",
+              )}
+            >
+              🗣️ Repeat after me
+              <span className="rounded-full bg-background/20 px-2 text-[10px] uppercase tracking-wide">Native voice</span>
             </button>
             <Recorder />
           </div>
@@ -200,7 +347,7 @@ function Index(): ReactElement {
               type="button"
               disabled={step === 0}
               onClick={() => {
-                setStep(step - 1);
+                goTo(step - 1);
               }}
               className="font-semibold text-muted-foreground disabled:opacity-30"
             >
@@ -210,7 +357,7 @@ function Index(): ReactElement {
               <button
                 type="button"
                 onClick={() => {
-                  setStep(step + 1);
+                  goTo(step + 1);
                 }}
                 className="font-semibold text-primary"
               >

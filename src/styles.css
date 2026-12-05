@@ -46,6 +46,7 @@
   --color-popover: var(--popover);
   --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
+  --color-tomato: var(--tomato);
   --color-primary-foreground: var(--primary-foreground);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
@@ -75,6 +76,7 @@
 }
 
 :root {
+  --tomato: oklch(0.63 0.21 30);
   --radius: 0.625rem;
   --background: oklch(0.97 0.02 85);
   --foreground: oklch(0.22 0.03 40);
@@ -111,6 +113,7 @@
 }
 
 .dark {
+  --tomato: oklch(0.7 0.19 30);
   color-scheme: dark;
   --background: oklch(0.129 0.042 264.695);
   --foreground: oklch(0.984 0.003 247.858);
@@ -156,4 +159,16 @@
     background-color: var(--color-background);
     color: var(--color-foreground);
   }
+}
+
+.shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 20%, color-mix(in oklab, var(--background) 45%, transparent) 50%, transparent 80%);
+  animation: shimmer 1.1s infinite;
+}
+@keyframes shimmer {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(100%); }
 }

@@ -52,3 +52,4 @@ belong to this project, so change one only when the user asks for a different
 standard. Only Oxlint loads `tools/oxlint/`, `@cloudflare/oxlint-config`,
 `@oxlint/plugins` and `oxlint-tsgolint`, so keep them even when a tool reports
 them unused.
+- Text-to-speech clips go through `src/lib/tts.functions.ts`, which only accepts known voice IDs, speeds and phrase texts and caches MP3s in the private `tts-cache` bucket; why: the endpoint is public and each generation costs money.
