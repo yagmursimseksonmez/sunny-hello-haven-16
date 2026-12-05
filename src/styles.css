@@ -305,3 +305,15 @@
 [data-theme="escola"] .display-fx { font-weight: 800; letter-spacing: -0.02em; }
 [data-theme="escola"] h1.display-fx { text-transform: lowercase; line-height: 0.9; }
 [data-theme="escola"] h1.display-fx em { font-style: normal; color: oklch(0.93 0.17 125); }
+
+/* Interaction layer — consistent press, hover and focus feedback everywhere */
+@layer base {
+  button, a { -webkit-tap-highlight-color: transparent; }
+  :where(button, a, [role="button"]) { transition: transform 160ms cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 160ms, background-color 160ms, color 160ms, opacity 160ms; }
+  :where(button:not(:disabled), a):active { transform: scale(0.97); }
+  :where(button, a, input):focus-visible { outline: 3px solid var(--tomato); outline-offset: 3px; border-radius: 9999px; }
+  input:focus-visible { border-radius: 1rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; }
+}
