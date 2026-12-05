@@ -1,7 +1,9 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
 import type { ReactElement } from "react";
 
 import { Wordmark } from "@/components/AppShell";
+import { BackLink } from "@/components/BackLink";
 import { Flag } from "@/components/Flag";
 import { Mascot } from "@/components/Mascot";
 import { useTheme } from "@/components/ThemeSwitcher";
@@ -27,10 +29,18 @@ function Start(): ReactElement {
   const [theme] = useTheme();
   const [accent, setAccent] = useAccent();
   const navigate = useNavigate();
+  const [from, setFrom] = useState("");
+  useEffect(() => {
+    setFrom(window.sessionStorage.getItem("langsam-return") ?? "");
+  }, []);
+  const returnTo = from === "/path" || from === "/phrases" || from.startsWith("/stories") ? from : "/stories";
   return (
     <div data-theme={theme} className="themed-page min-h-screen px-5 pb-16 pt-5 text-foreground">
       <div className="mx-auto max-w-3xl">
-        <Wordmark />
+        <div className="flex items-center justify-between gap-3">
+          <Wordmark />
+          <BackLink to={from === "/path" || from === "/phrases" || from === "/stories" ? from : "/"} label={from === "" ? "Home" : "Back"} />
+        </div>
         <Mascot mood="think" say="Which accent do your ears understand best?" className="mt-10" />
         <h1 className="display-fx mt-6 text-4xl font-black md:text-5xl">Pick your accent</h1>
         <div className="mt-8 grid grid-cols-2 gap-3 md:grid-cols-4">
@@ -40,7 +50,8 @@ function Start(): ReactElement {
               type="button"
               onClick={() => {
                 setAccent(a.id);
-                void navigate({ to: "/stories" });
+                window.sessionStorage.removeItem("langsam-return");
+                void navigate({ to: returnTo });
               }}
               className={cn(
                 "themed-card group flex flex-col items-center gap-2 rounded-[var(--radius)] border-2 bg-card p-5 font-bold text-card-foreground transition hover:-translate-y-1",

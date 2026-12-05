@@ -1,9 +1,10 @@
-import { Link, useNavigate } from "@tanstack/react-router";
-import { BookOpen, Flame, Map as MapIcon, MessageCircle } from "lucide-react";
+import { Link, useLocation, useNavigate } from "@tanstack/react-router";
+import { BookOpen, Flame, LogOut, Map as MapIcon, MessageCircle } from "lucide-react";
 import { useEffect } from "react";
 import type { ReactElement, ReactNode } from "react";
 
 import { Flag } from "@/components/Flag";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { SnailLogo } from "@/components/Logo";
 import { useTheme } from "@/components/ThemeSwitcher";
 import { ACCENTS } from "@/content/stories";
@@ -51,23 +52,33 @@ export function AccountButton(): ReactElement {
   }
   const initial = (user.email ?? "?").slice(0, 1).toUpperCase();
   return (
-    <button
-      type="button"
-      title={`Signed in as ${user.email ?? ""} — click to log out`}
-      onClick={() => {
-        void supabase.auth.signOut();
-      }}
-      className="flex h-9 w-9 items-center justify-center rounded-full bg-foreground text-sm font-black text-background"
-    >
-      {initial}
-    </button>
+    <DropdownMenu>
+      <DropdownMenuTrigger
+        aria-label="Account menu"
+        className="flex h-9 w-9 items-center justify-center rounded-full bg-foreground text-sm font-black text-background"
+      >
+        {initial}
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end">
+        <DropdownMenuLabel className="max-w-[16rem] truncate font-normal">{user.email ?? "Signed in"}</DropdownMenuLabel>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem
+          onSelect={() => {
+            void supabase.auth.signOut();
+          }}
+        >
+          <LogOut className="mr-2 h-4 w-4" /> Log out
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }
 
-export function AppShell({ children, requireAccent = true }: { children: (accent: AccentId) => ReactNode; requireAccent?: boolean }): ReactElement {
+export function AppShell({ children, requireAccent = true, title }: { children: (accent: AccentId) => ReactNode; requireAccent?: boolean; title?: string }): ReactElement {
   const [theme] = useTheme();
   const [accent, , ready] = useAccent();
   const navigate = useNavigate();
+  const pathname = useLocation({ select: (l) => l.pathname });
 
   useEffect(() => {
     if (requireAccent && ready && accent === null) {
@@ -85,7 +96,7 @@ export function AppShell({ children, requireAccent = true }: { children: (accent
           <StreakBadge />
           <AccountButton />
           {meta !== undefined && (
-            <Link to="/start" className="inline-flex h-9 items-center rounded-full border border-border bg-card px-3" title="Change accent">
+            <Link to="/start" onClick={() => { window.sessionStorage.setItem("langsam-return", pathname); }} className="inline-flex h-9 items-center rounded-full border border-border bg-card px-3" title="Change accent">
               <Flag id={meta.id} className="h-4 w-6" />
               <span className="sr-only">{meta.label}</span>
             </Link>
@@ -105,7 +116,10 @@ export function AppShell({ children, requireAccent = true }: { children: (accent
           </Link>
         ))}
       </nav>
-      <main className="mx-auto max-w-3xl px-5 pt-6">{accent === null ? null : children(accent)}</main>
+      <main className="mx-auto max-w-3xl px-5 pt-6">
+        {title !== undefined && <h1 className="display-fx mb-6 text-3xl font-black md:text-4xl">{title}</h1>}
+        {accent === null ? null : children(accent)}
+      </main>
       <nav className="fixed inset-x-0 bottom-0 z-30 flex justify-around border-t border-border bg-card/95 py-2 text-card-foreground backdrop-blur md:hidden">
         {TABS.map((t) => (
           <Link key={t.to} to={t.to} className="relative flex flex-col items-center px-4 text-xs font-bold opacity-60" activeProps={{ className: "opacity-100 text-primary" }}>

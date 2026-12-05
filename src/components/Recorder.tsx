@@ -1,4 +1,5 @@
 import { Mic, Square } from "lucide-react";
+import { toast } from "sonner";
 import { useRef, useState } from "react";
 import type { ReactElement } from "react";
 
@@ -10,7 +11,13 @@ export function Recorder({ compact = false }: { compact?: boolean }): ReactEleme
   const recRef = useRef<MediaRecorder | null>(null);
 
   async function start(): Promise<void> {
-    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    let stream: MediaStream;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    } catch {
+      toast.error("Microphone is blocked", { description: "Allow microphone access in your browser's address bar, then try again." });
+      return;
+    }
     const rec = new MediaRecorder(stream);
     const chunks: Array<Blob> = [];
     rec.ondataavailable = (e): void => {

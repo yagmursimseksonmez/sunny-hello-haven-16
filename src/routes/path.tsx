@@ -1,4 +1,5 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
+import { toast } from "sonner";
 import { BookOpen, Check, Lock, MessageCircle } from "lucide-react";
 import type { ReactElement } from "react";
 
@@ -22,7 +23,7 @@ export const Route = createFileRoute("/path")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
-  component: () => <AppShell>{(accent) => <LearningPath accent={accent} />}</AppShell>,
+  component: () => <AppShell title="Your path">{(accent) => <LearningPath accent={accent} />}</AppShell>,
 });
 
 interface Level {
@@ -91,7 +92,7 @@ function LearningPath({ accent }: { accent: AccentId }): ReactElement {
             <li key={l.key} className="flex flex-col items-center text-center" style={{ transform: `translateX(${offset}px)` }}>
               {current && <span className="mb-1 rounded-full bg-tomato px-3 py-0.5 text-xs font-black uppercase text-primary-foreground">Start here</span>}
               {locked ? (
-                node
+                <button type="button" aria-label={`${l.title} is locked`} onClick={() => { toast("Locked for now", { description: `Finish "${levels[currentIdx]?.title ?? "the current level"}" first to unlock this.` }); }}>{node}</button>
               ) : l.storyId === null ? (
                 <Link to="/phrases">{node}</Link>
               ) : (

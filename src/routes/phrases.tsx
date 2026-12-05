@@ -1,5 +1,5 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { ArrowLeft, ArrowRight, Lightbulb, Repeat, Volume2 } from "lucide-react";
+import { Link, createFileRoute } from "@tanstack/react-router";
+import { ArrowLeft, ArrowRight, Lightbulb, PartyPopper, Repeat, Volume2 } from "lucide-react";
 import { useState } from "react";
 import type { ReactElement } from "react";
 
@@ -27,7 +27,7 @@ export const Route = createFileRoute("/phrases")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
-  component: () => <AppShell>{(accent) => <Phrases accent={accent} />}</AppShell>,
+  component: () => <AppShell title="Phrases">{(accent) => <Phrases accent={accent} />}</AppShell>,
 });
 
 function Phrases({ accent }: { accent: AccentId }): ReactElement {
@@ -133,7 +133,11 @@ function Phrases({ accent }: { accent: AccentId }): ReactElement {
           {step < 2 ? (
             <button type="button" onClick={() => { goTo(step + 1); }} className="btn btn-primary">Next step <ArrowRight className="h-5 w-5" /></button>
           ) : (
-            <button type="button" onClick={() => { setPhraseIdx((phraseIdx + 1) % PHRASES.length); setStep(0); }} className="btn btn-primary">Next phrase <ArrowRight className="h-5 w-5" /></button>
+            phraseIdx < PHRASES.length - 1 ? (
+              <button type="button" onClick={() => { setPhraseIdx(phraseIdx + 1); setStep(0); }} className="btn btn-primary">Next phrase <ArrowRight className="h-5 w-5" /></button>
+            ) : (
+              <Link to="/path" className="btn btn-primary"><PartyPopper className="h-5 w-5" /> All done, back to Path</Link>
+            )
           )}
         </div>
       </article>

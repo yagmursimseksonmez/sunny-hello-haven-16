@@ -21,7 +21,7 @@ export const Route = createFileRoute("/stories/")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
-  component: () => <AppShell>{(accent) => <Library accent={accent} />}</AppShell>,
+  component: () => <AppShell title="Stories">{(accent) => <Library accent={accent} />}</AppShell>,
 });
 
 function Dots({ progress, id }: { progress: Progress; id: string }): ReactElement {

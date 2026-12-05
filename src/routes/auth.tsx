@@ -1,4 +1,5 @@
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
+import { BackLink } from "@/components/BackLink";
 import { useEffect, useState } from "react";
 import type { ReactElement, SyntheticEvent } from "react";
 import { z } from "zod";
@@ -76,8 +77,20 @@ function AuthPage(): ReactElement {
 
   return (
     <div data-theme={theme} className="themed-page min-h-screen px-5 pb-16 pt-5 text-foreground">
-      <div className="mx-auto flex max-w-5xl items-center justify-between">
-        <Wordmark />
+      <div className="mx-auto flex max-w-5xl items-center justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <BackLink
+            to="/"
+            label="Back"
+            onClick={(e) => {
+              if (window.history.length > 1) {
+                e.preventDefault();
+                window.history.back();
+              }
+            }}
+          />
+          <span className="hidden sm:block"><Wordmark /></span>
+        </div>
         <button type="button" onClick={() => { setMode(mode === "login" ? "signup" : "login"); setSent(false); }} className="rounded-2xl border-2 border-current px-4 py-2 text-sm font-black uppercase tracking-wide">
           {mode === "login" ? "Sign up" : "Log in"}
         </button>

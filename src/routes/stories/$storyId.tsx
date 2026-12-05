@@ -1,5 +1,5 @@
 import { Link, createFileRoute, notFound } from "@tanstack/react-router";
-import { ArrowLeft, ArrowRight, Eye, EyeOff, Lightbulb, Play, Repeat } from "lucide-react";
+import { ArrowLeft, ArrowRight, Eye, EyeOff, Lightbulb, Loader2, Play, Repeat } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type { ReactElement } from "react";
 
@@ -55,6 +55,10 @@ function Reader({ story, accent }: { story: BaseStory; accent: AccentId }): Reac
   const [active, setActive] = useState<number | null>(null);
   const [playing, setPlaying] = useState(false);
   const [revealed, setRevealed] = useState<Array<number>>([]);
+  const [heard, setHeard] = useState<Array<number>>([]);
+  function markHeard(i: number): void {
+    setHeard((h) => (h.includes(i) ? h : [...h, i]));
+  }
   const [party, setParty] = useState(false);
   const [, mark] = useProgress();
   const audio = useAudio();
@@ -108,6 +112,7 @@ function Reader({ story, accent }: { story: BaseStory; accent: AccentId }): Reac
       }
       setActive(i);
       cardRefs.current[i]?.scrollIntoView({ behavior: "smooth", block: "center" });
+      markHeard(i);
       await audio.play(`s-${i}`, { voiceId: voice, speed, text: sentence.de });
       await playAt(i + 1);
     };
@@ -139,6 +144,12 @@ function Reader({ story, accent }: { story: BaseStory; accent: AccentId }): Reac
             <p className="text-sm opacity-70">{story.titles[accent]}</p>
           </div>
         </div>
+        <div className="mt-3 flex items-center gap-3 text-xs font-bold">
+          <div className="h-1.5 flex-1 rounded-full bg-muted">
+            <div className="h-full rounded-full bg-primary transition-all duration-500" style={{ width: `${String((heard.length / story.sentences.length) * 100)}%` }} />
+          </div>
+          <span className="opacity-70">{heard.length}/{story.sentences.length} heard</span>
+        </div>
         <div className="relative mt-3 grid grid-cols-3 rounded-full border-2 border-current p-1">
           <div className="absolute inset-y-1 rounded-full bg-tomato transition-all duration-500 ease-out" style={{ left: `calc(${step * 33.333}% + 4px)`, width: "calc(33.333% - 8px)" }} />
           {STEP_LABELS.map((l, i) => (
@@ -168,12 +179,12 @@ function Reader({ story, accent }: { story: BaseStory; accent: AccentId }): Reac
               <button
                 type="button"
                 aria-label={`Play sentence ${String(i + 1)}`}
-                onClick={() => { void audio.play(`s-${i}`, { voiceId: voice, speed, text: s.de }); }}
+                onClick={() => { markHeard(i); void audio.play(`s-${i}`, { voiceId: voice, speed, text: s.de }); }}
                 className="btn btn-primary float-left mr-4 mt-1 h-11 w-11 p-0"
               >
-                <Play className="h-5 w-5" fill="currentColor" />
+                {audio.loading === `s-${i}` ? <Loader2 className="h-5 w-5 animate-spin" /> : <Play className="h-5 w-5" fill="currentColor" />}
               </button>
-              <button type="button" className="block min-w-0 overflow-hidden text-left" onClick={() => { if (playing) { void playFrom(i); } else { void audio.play(`s-${i}`, { voiceId: voice, speed, text: s.de }); } }}>
+              <button type="button" className="block min-w-0 overflow-hidden text-left" onClick={() => { if (playing) { void playFrom(i); } else { markHeard(i); void audio.play(`s-${i}`, { voiceId: voice, speed, text: s.de }); } }}>
                 <span className="text-xs font-bold opacity-50">Sentence {i + 1}/5</span>
                 <p className={cn("display-fx mt-1 leading-snug", step === 2 ? "text-3xl md:text-4xl" : "text-2xl md:text-3xl")}>
                   <Typewriter segments={segmentsFor(i)} animKey={`${accent}-${story.id}-${step}-${i}`} duration={700} />
