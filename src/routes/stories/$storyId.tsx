@@ -1,5 +1,5 @@
 import { Link, createFileRoute, notFound } from "@tanstack/react-router";
-import { ArrowLeft, ArrowRight, Eye, EyeOff, Lightbulb, Pause, Play, Repeat, Volume2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, Eye, EyeOff, Lightbulb, Play, Repeat } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type { ReactElement } from "react";
 
@@ -138,14 +138,6 @@ function Reader({ story, accent }: { story: BaseStory; accent: AccentId }): Reac
             <h1 className="display-fx text-balance text-2xl font-black leading-tight md:text-3xl">{story.titleDe}</h1>
             <p className="text-sm opacity-70">{story.titles[accent]}</p>
           </div>
-          <button
-            type="button"
-            onClick={() => { if (playing) { stopPlayback(); } else { void playFrom(0); } }}
-            className="btn btn-primary w-full sm:w-auto"
-          >
-            {playing ? <><Pause className="h-5 w-5" fill="currentColor" /> Pause</> : <><Play className="h-5 w-5" fill="currentColor" /> Play story</>}
-            <span className="rounded-full bg-primary-foreground/20 px-2 py-0.5 text-xs">{step === 0 ? "0.8×" : step === 1 ? "0.9×" : "1.0×"}</span>
-          </button>
         </div>
         <div className="relative mt-3 grid grid-cols-3 rounded-full border-2 border-current p-1">
           <div className="absolute inset-y-1 rounded-full bg-tomato transition-all duration-500 ease-out" style={{ left: `calc(${step * 33.333}% + 4px)`, width: "calc(33.333% - 8px)" }} />
@@ -173,8 +165,16 @@ function Reader({ story, accent }: { story: BaseStory; accent: AccentId }): Reac
                 audio.loading === `s-${i}` && "shimmer",
               )}
             >
-              <button type="button" className="block w-full text-left" onClick={() => { if (playing) { void playFrom(i); } else { void audio.play(`s-${i}`, { voiceId: voice, speed, text: s.de }); } }}>
-                <span className="flex items-center gap-1 text-xs font-bold opacity-50"><Volume2 className="h-3.5 w-3.5" />{i + 1}/5 · tap to hear</span>
+              <button
+                type="button"
+                aria-label={`Play sentence ${String(i + 1)}`}
+                onClick={() => { void audio.play(`s-${i}`, { voiceId: voice, speed, text: s.de }); }}
+                className="btn btn-primary float-left mr-4 mt-1 h-11 w-11 p-0"
+              >
+                <Play className="h-5 w-5" fill="currentColor" />
+              </button>
+              <button type="button" className="block min-w-0 overflow-hidden text-left" onClick={() => { if (playing) { void playFrom(i); } else { void audio.play(`s-${i}`, { voiceId: voice, speed, text: s.de }); } }}>
+                <span className="text-xs font-bold opacity-50">Sentence {i + 1}/5</span>
                 <p className={cn("display-fx mt-1 leading-snug", step === 2 ? "text-3xl md:text-4xl" : "text-2xl md:text-3xl")}>
                   <Typewriter segments={segmentsFor(i)} animKey={`${accent}-${story.id}-${step}-${i}`} duration={700} />
                 </p>
