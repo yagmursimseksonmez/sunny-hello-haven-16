@@ -128,16 +128,24 @@ function Reader({ story, accent }: { story: BaseStory; accent: AccentId }): Reac
   }
 
   return (
-    <div className="pb-28">
+    <div className="pb-10">
       {party && <Confetti message="Du hast es geschafft! 🎉" />}
-      <div className="sticky top-0 z-20 -mx-5 bg-background/90 px-5 pb-3 pt-3 backdrop-blur" style={{ background: "color-mix(in oklab, var(--background) 88%, transparent)" }}>
-        <div className="flex items-center gap-3">
-          <Link to="/stories" className="btn btn-ghost h-10 w-10 shrink-0 p-0" aria-label="Back to stories"><ArrowLeft className="h-5 w-5" /></Link>
-          <span className="text-2xl">{story.emoji}</span>
-          <div className="min-w-0">
-            <h1 className="display-fx text-balance text-xl font-black leading-tight md:text-2xl">{story.titleDe}</h1>
-            <p className="text-xs opacity-70">{story.titles[accent]}</p>
+      <div className="sticky top-0 z-20 -mx-5 border-b border-border px-5 pb-5 pt-3 backdrop-blur" style={{ background: "color-mix(in oklab, var(--background) 88%, transparent)" }}>
+        <Link to="/stories" className="btn btn-secondary mb-3 h-10 px-4 text-sm"><ArrowLeft className="h-4 w-4" /> All stories</Link>
+        <div className="flex flex-wrap items-center gap-3">
+          <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl text-3xl" style={{ background: story.tint }}>{story.emoji}</span>
+          <div className="min-w-0 flex-1">
+            <h1 className="display-fx text-balance text-2xl font-black leading-tight md:text-3xl">{story.titleDe}</h1>
+            <p className="text-sm opacity-70">{story.titles[accent]}</p>
           </div>
+          <button
+            type="button"
+            onClick={() => { if (playing) { stopPlayback(); } else { void playFrom(0); } }}
+            className="btn btn-primary w-full sm:w-auto"
+          >
+            {playing ? <><Pause className="h-5 w-5" fill="currentColor" /> Pause</> : <><Play className="h-5 w-5" fill="currentColor" /> Play story</>}
+            <span className="rounded-full bg-primary-foreground/20 px-2 py-0.5 text-xs">{step === 0 ? "0.8×" : step === 1 ? "0.9×" : "1.0×"}</span>
+          </button>
         </div>
         <div className="relative mt-3 grid grid-cols-3 rounded-full border-2 border-current p-1">
           <div className="absolute inset-y-1 rounded-full bg-tomato transition-all duration-500 ease-out" style={{ left: `calc(${step * 33.333}% + 4px)`, width: "calc(33.333% - 8px)" }} />
@@ -210,16 +218,6 @@ function Reader({ story, accent }: { story: BaseStory; accent: AccentId }): Reac
         </div>
       )}
 
-      <div className="fixed inset-x-0 bottom-16 z-30 flex justify-center px-5 md:bottom-6">
-        <button
-          type="button"
-          onClick={() => { if (playing) { stopPlayback(); } else { void playFrom(0); } }}
-          className="btn btn-primary h-14 gap-3 px-6 text-base shadow-2xl"
-        >
-          {playing ? <><Pause className="h-5 w-5" fill="currentColor" /> Pause</> : <><Play className="h-5 w-5" fill="currentColor" /> Play story</>}
-          <span className="rounded-full bg-primary-foreground/20 px-3 py-1 text-xs">{step === 0 ? "Langsam · 0.8×" : step === 1 ? "0.9×" : "1.0×"}</span>
-        </button>
-      </div>
     </div>
   );
 }

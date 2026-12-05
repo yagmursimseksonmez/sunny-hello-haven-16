@@ -8,3 +8,5 @@
 - [x] Analyze Escola Natureza (rebrand.gallery/bento/escola-natureza) and add it as a look
 - [x] Design system proposal (minimal first, then playful) + full UI check: fix UI issues to industry standard, add interactive micro-interactions
 - [x] Restyle accent flags to the uploaded style
+
+- [x] Story view: Play story next to story title (not floating), clearer back button and header
