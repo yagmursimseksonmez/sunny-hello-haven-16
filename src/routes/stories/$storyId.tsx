@@ -1,4 +1,5 @@
 import { Link, createFileRoute, notFound } from "@tanstack/react-router";
+import { ArrowLeft, ArrowRight, Eye, EyeOff, Lightbulb, Pause, Play, Repeat, Volume2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type { ReactElement } from "react";
 
@@ -131,17 +132,17 @@ function Reader({ story, accent }: { story: BaseStory; accent: AccentId }): Reac
       {party && <Confetti message="Du hast es geschafft! 🎉" />}
       <div className="sticky top-0 z-20 -mx-5 bg-background/90 px-5 pb-3 pt-3 backdrop-blur" style={{ background: "color-mix(in oklab, var(--background) 88%, transparent)" }}>
         <div className="flex items-center gap-3">
-          <Link to="/stories" className="text-2xl font-black" aria-label="Back to stories">←</Link>
+          <Link to="/stories" className="btn btn-ghost h-10 w-10 shrink-0 p-0" aria-label="Back to stories"><ArrowLeft className="h-5 w-5" /></Link>
           <span className="text-2xl">{story.emoji}</span>
           <div className="min-w-0">
-            <h1 className="display-fx truncate text-xl font-black md:text-2xl">{story.titleDe}</h1>
-            <p className="truncate text-xs opacity-70">{story.titles[accent]}</p>
+            <h1 className="display-fx text-balance text-xl font-black leading-tight md:text-2xl">{story.titleDe}</h1>
+            <p className="text-xs opacity-70">{story.titles[accent]}</p>
           </div>
         </div>
         <div className="relative mt-3 grid grid-cols-3 rounded-full border-2 border-current p-1">
           <div className="absolute inset-y-1 rounded-full bg-tomato transition-all duration-500 ease-out" style={{ left: `calc(${step * 33.333}% + 4px)`, width: "calc(33.333% - 8px)" }} />
           {STEP_LABELS.map((l, i) => (
-            <button key={l} type="button" onClick={() => { switchStep(i); }} className={cn("relative z-10 rounded-full px-1 py-2 text-xs font-black transition md:text-sm", i === step && "text-primary-foreground")}>
+            <button key={l} type="button" onClick={() => { switchStep(i); }} className={cn("relative z-10 rounded-full px-1 py-2 text-xs font-black leading-tight transition md:text-sm", i === step && "text-primary-foreground")}>
               {l}
             </button>
           ))}
@@ -165,14 +166,14 @@ function Reader({ story, accent }: { story: BaseStory; accent: AccentId }): Reac
               )}
             >
               <button type="button" className="block w-full text-left" onClick={() => { if (playing) { void playFrom(i); } else { void audio.play(`s-${i}`, { voiceId: voice, speed, text: s.de }); } }}>
-                <span className="text-xs font-bold opacity-50">{i + 1}/5 · tap to hear</span>
+                <span className="flex items-center gap-1 text-xs font-bold opacity-50"><Volume2 className="h-3.5 w-3.5" />{i + 1}/5 · tap to hear</span>
                 <p className={cn("display-fx mt-1 leading-snug", step === 2 ? "text-3xl md:text-4xl" : "text-2xl md:text-3xl")}>
                   <Typewriter segments={segmentsFor(i)} animKey={`${accent}-${story.id}-${step}-${i}`} duration={700} />
                 </p>
               </button>
               {step === 1 && sp !== undefined && (
                 <div className="mt-4 rounded-xl bg-secondary p-3 text-secondary-foreground">
-                  <p>💡 {sp.tip.native}</p>
+                  <p className="flex gap-2"><Lightbulb className="mt-0.5 h-4 w-4 shrink-0" />{sp.tip.native}</p>
                   <p className="mt-1 text-xs opacity-60">{sp.tip.english}</p>
                 </div>
               )}
@@ -180,17 +181,17 @@ function Reader({ story, accent }: { story: BaseStory; accent: AccentId }): Reac
                 <button
                   type="button"
                   onClick={() => { void audio.play(`r-${i}`, { voiceId: NATIVE_VOICE, speed: REPEAT_SPEED, text: s.de }); }}
-                  className={cn("relative flex items-center gap-1.5 overflow-hidden rounded-full bg-card-foreground px-3 py-1.5 text-sm font-bold text-card", audio.loading === `r-${i}` && "shimmer")}
+                  className={cn("btn btn-secondary relative h-9 overflow-hidden px-3 text-sm", audio.loading === `r-${i}` && "shimmer")}
                 >
-                  🗣️ Repeat after me <span className="rounded-full bg-card/20 px-1.5 text-[9px] uppercase">Native voice</span>
+                  <Repeat className="h-4 w-4" /> Repeat after me
                 </button>
                 <Recorder compact />
                 <button
                   type="button"
                   onClick={() => { setRevealed((r) => (r.includes(i) ? r.filter((x) => x !== i) : [...r, i])); }}
-                  className="rounded-full px-3 py-1.5 text-sm font-bold underline decoration-dotted underline-offset-4"
+                  className="btn btn-ghost h-9 px-3 text-sm"
                 >
-                  {revealed.includes(i) ? "Hide meaning" : "Show meaning"}
+                  {revealed.includes(i) ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}{revealed.includes(i) ? "Hide meaning" : "Show meaning"}
                 </button>
               </div>
               {revealed.includes(i) && <p className="mt-3 animate-in fade-in text-sm italic opacity-80">“{s.en}”</p>}
@@ -202,9 +203,9 @@ function Reader({ story, accent }: { story: BaseStory; accent: AccentId }): Reac
       {next !== undefined && (
         <div className="themed-card mt-10 flex flex-col items-center gap-4 rounded-[var(--radius)] bg-card p-8 text-center text-card-foreground">
           <Mascot mood="cheer" say="Toll! Ready for another?" />
-          <Link to="/stories/$storyId" params={{ storyId: next.id }} className="flex items-center gap-3 rounded-2xl px-6 py-4 font-black" style={{ background: next.tint }}>
+          <Link to="/stories/$storyId" params={{ storyId: next.id }} className="flex max-w-full items-center gap-3 rounded-2xl px-6 py-4 text-left font-black" style={{ background: next.tint }}>
             <span className="text-3xl">{next.emoji}</span>
-            Next: {next.titleDe} →
+            <span className="min-w-0 text-balance">Next: {next.titleDe}</span><ArrowRight className="h-5 w-5 shrink-0" />
           </Link>
         </div>
       )}
@@ -213,9 +214,9 @@ function Reader({ story, accent }: { story: BaseStory; accent: AccentId }): Reac
         <button
           type="button"
           onClick={() => { if (playing) { stopPlayback(); } else { void playFrom(0); } }}
-          className="flex items-center gap-4 rounded-full bg-primary px-7 py-4 text-lg font-black text-primary-foreground shadow-2xl"
+          className="btn btn-primary h-14 gap-3 px-6 text-base shadow-2xl"
         >
-          {playing ? "⏸ Pause" : "▶ Play story"}
+          {playing ? <><Pause className="h-5 w-5" fill="currentColor" /> Pause</> : <><Play className="h-5 w-5" fill="currentColor" /> Play story</>}
           <span className="rounded-full bg-primary-foreground/20 px-3 py-1 text-xs">{step === 0 ? "Langsam · 0.8×" : step === 1 ? "0.9×" : "1.0×"}</span>
         </button>
       </div>

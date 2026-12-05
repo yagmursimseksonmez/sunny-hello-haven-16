@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { ArrowLeft, ArrowRight, Lightbulb, Repeat, Volume2 } from "lucide-react";
 import { useState } from "react";
 import type { ReactElement } from "react";
 
@@ -60,9 +61,9 @@ function Phrases({ accent }: { accent: AccentId }): ReactElement {
                 setAccent(a.id);
                 setStep(0);
               }}
-              className={cn("rounded-full border-2 px-4 py-2 font-bold transition", accent === a.id ? "border-foreground bg-foreground text-background" : "border-current/30 hover:border-current")}
+              className={cn("inline-flex h-11 items-center gap-2 rounded-full border-2 px-4 font-bold transition", accent === a.id ? "border-foreground bg-foreground text-background" : "border-current/30 hover:border-current")}
             >
-              <Flag id={a.id} className="-my-1 mr-1 inline h-6 w-8 align-middle" />
+              <Flag id={a.id} className="h-4 w-6 shrink-0" />
               <span className="sr-only">{a.flag}</span>
               {a.label}
             </button>
@@ -106,7 +107,7 @@ function Phrases({ accent }: { accent: AccentId }): ReactElement {
         </p>
         {step === 1 && (
           <div className="mt-5 rounded-xl bg-secondary p-4 text-secondary-foreground">
-            <p className="text-lg">💡 {sp.tip.native}</p>
+            <p className="flex gap-2 text-lg"><Lightbulb className="mt-1 h-5 w-5 shrink-0" />{sp.tip.native}</p>
             <p className="mt-1 text-sm opacity-70">{sp.tip.english}</p>
           </div>
         )}
@@ -114,25 +115,25 @@ function Phrases({ accent }: { accent: AccentId }): ReactElement {
           <button
             type="button"
             onClick={() => { void play("listen", { voiceId: voiceForStep(accent, step), speed: STEP_SPEEDS[step] ?? 1, text: phrase.german }); }}
-            className={cn("relative overflow-hidden rounded-full bg-primary px-5 py-2.5 font-bold text-primary-foreground", loading === "listen" && "shimmer")}
+            className={cn("btn btn-primary relative overflow-hidden", loading === "listen" && "shimmer")}
           >
-            ▶ Listen
+            <Volume2 className="h-5 w-5" /> Listen
           </button>
           <button
             type="button"
             onClick={() => { void play("repeat", { voiceId: NATIVE_VOICE, speed: REPEAT_SPEED, text: phrase.german }); }}
-            className={cn("relative flex items-center gap-2 overflow-hidden rounded-full bg-card-foreground px-5 py-2.5 font-bold text-card", loading === "repeat" && "shimmer")}
+            className={cn("btn btn-secondary relative overflow-hidden", loading === "repeat" && "shimmer")}
           >
-            🗣️ Repeat after me <span className="rounded-full bg-card/20 px-2 text-[10px] uppercase">Native voice</span>
+            <Repeat className="h-5 w-5" /> Repeat after me <span className="rounded-full bg-muted px-2 text-[10px] uppercase">Native</span>
           </button>
           <Recorder />
         </div>
-        <div className="mt-8 flex justify-between border-t border-current/10 pt-6">
-          <button type="button" disabled={step === 0} onClick={() => { goTo(step - 1); }} className="font-bold opacity-60 disabled:opacity-20">← Back</button>
+        <div className="mt-8 flex justify-between items-center gap-3 border-t border-border pt-6">
+          <button type="button" disabled={step === 0} onClick={() => { goTo(step - 1); }} className="btn btn-ghost"><ArrowLeft className="h-5 w-5" /> Back</button>
           {step < 2 ? (
-            <button type="button" onClick={() => { goTo(step + 1); }} className="font-bold text-primary">Next step →</button>
+            <button type="button" onClick={() => { goTo(step + 1); }} className="btn btn-primary">Next step <ArrowRight className="h-5 w-5" /></button>
           ) : (
-            <button type="button" onClick={() => { setPhraseIdx((phraseIdx + 1) % PHRASES.length); setStep(0); }} className="font-bold text-primary">Next phrase →</button>
+            <button type="button" onClick={() => { setPhraseIdx((phraseIdx + 1) % PHRASES.length); setStep(0); }} className="btn btn-primary">Next phrase <ArrowRight className="h-5 w-5" /></button>
           )}
         </div>
       </article>

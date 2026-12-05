@@ -1,4 +1,5 @@
 import { Link, useNavigate } from "@tanstack/react-router";
+import { BookOpen, Flame, Map as MapIcon, MessageCircle } from "lucide-react";
 import { useEffect } from "react";
 import type { ReactElement, ReactNode } from "react";
 
@@ -13,16 +14,16 @@ import { useUser } from "@/lib/session";
 import { cn } from "@/lib/utils";
 
 const TABS = [
-  { to: "/path", label: "Path", icon: "🗺️", isNew: false },
-  { to: "/phrases", label: "Phrases", icon: "💬", isNew: false },
-  { to: "/stories", label: "Stories", icon: "📖", isNew: true },
+  { to: "/path", label: "Path", icon: MapIcon, isNew: false },
+  { to: "/phrases", label: "Phrases", icon: MessageCircle, isNew: false },
+  { to: "/stories", label: "Stories", icon: BookOpen, isNew: true },
 ] as const;
 
-export function Wordmark(): ReactElement {
+export function Wordmark({ compact = false }: { compact?: boolean }): ReactElement {
   return (
     <Link to="/" className="flex items-center gap-2">
       <SnailLogo className="h-9 w-12 text-current" />
-      <span className="display-fx text-2xl font-black tracking-tight">LANGSAM</span>
+      <span className={cn("display-fx text-2xl font-black tracking-tight", compact && "max-[430px]:sr-only")}>LANGSAM</span>
     </Link>
   );
 }
@@ -32,9 +33,9 @@ export function StreakBadge(): ReactElement {
   return (
     <span
       title={streak.today ? "You practiced today!" : "Practice today to keep your streak"}
-      className={cn("flex items-center gap-1 rounded-full border border-current/20 px-3 py-1 text-sm font-bold", !streak.today && "opacity-60")}
+      className={cn("flex h-9 items-center gap-1 rounded-full border border-border bg-card px-3 text-sm font-bold", !streak.today && "opacity-60")}
     >
-      🔥 {streak.count}
+      <Flame className="h-4 w-4 text-tomato" strokeWidth={2.25} /> {streak.count}
     </span>
   );
 }
@@ -43,7 +44,7 @@ export function AccountButton(): ReactElement {
   const user = useUser();
   if (user === null) {
     return (
-      <Link to="/auth" className="rounded-full bg-foreground px-3 py-1 text-sm font-bold text-background">
+      <Link to="/auth" className="inline-flex h-9 items-center rounded-full bg-foreground px-4 text-sm font-bold text-background">
         Log in
       </Link>
     );
@@ -56,7 +57,7 @@ export function AccountButton(): ReactElement {
       onClick={() => {
         void supabase.auth.signOut();
       }}
-      className="flex h-8 w-8 items-center justify-center rounded-full bg-foreground text-sm font-black text-background"
+      className="flex h-9 w-9 items-center justify-center rounded-full bg-foreground text-sm font-black text-background"
     >
       {initial}
     </button>
@@ -78,14 +79,14 @@ export function AppShell({ children, requireAccent = true }: { children: (accent
 
   return (
     <div data-theme={theme} className="themed-page min-h-screen pb-24 text-foreground md:pb-12">
-      <header className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-3 px-5 pt-5">
-        <Wordmark />
+      <header className="mx-auto flex max-w-3xl items-center justify-between gap-3 px-5 pt-5">
+        <Wordmark compact />
         <div className="flex items-center gap-2">
           <StreakBadge />
           <AccountButton />
           {meta !== undefined && (
-            <Link to="/start" className="rounded-full border border-current/20 px-3 py-1 text-sm font-bold" title="Change accent">
-              <Flag id={meta.id} className="h-5 w-7" />
+            <Link to="/start" className="inline-flex h-9 items-center rounded-full border border-border bg-card px-3" title="Change accent">
+              <Flag id={meta.id} className="h-4 w-6" />
               <span className="sr-only">{meta.label}</span>
             </Link>
           )}
@@ -99,7 +100,7 @@ export function AppShell({ children, requireAccent = true }: { children: (accent
             className="flex items-center gap-2 rounded-full px-4 py-2 font-bold transition hover:bg-accent/40"
             activeProps={{ className: "bg-foreground text-background hover:bg-foreground" }}
           >
-            {t.icon} {t.label}
+            <t.icon className="h-4 w-4" strokeWidth={2.25} /> {t.label}
             {t.isNew && <span className="rounded-full bg-tomato px-1.5 text-[10px] font-black uppercase text-primary-foreground">New</span>}
           </Link>
         ))}
@@ -108,7 +109,7 @@ export function AppShell({ children, requireAccent = true }: { children: (accent
       <nav className="fixed inset-x-0 bottom-0 z-30 flex justify-around border-t border-border bg-card/95 py-2 text-card-foreground backdrop-blur md:hidden">
         {TABS.map((t) => (
           <Link key={t.to} to={t.to} className="relative flex flex-col items-center px-4 text-xs font-bold opacity-60" activeProps={{ className: "opacity-100 text-primary" }}>
-            <span className="text-xl">{t.icon}</span>
+            <t.icon className="mb-0.5 h-6 w-6" strokeWidth={2} />
             {t.label}
             {t.isNew && <span className="absolute -top-1 right-1 h-2 w-2 rounded-full bg-tomato" />}
           </Link>

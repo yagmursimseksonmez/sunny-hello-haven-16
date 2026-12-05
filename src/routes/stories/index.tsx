@@ -46,7 +46,7 @@ export function StoryCard({ story, accent, progress, big = false }: { story: Bas
         <span className={cn("transition group-hover:scale-110", big ? "text-8xl" : "text-6xl")}>{story.emoji}</span>
       </div>
       <div className={cn("flex flex-1 flex-col gap-1", big ? "p-6 md:p-8" : "p-4")}>
-        <h3 className={cn("display-fx font-black leading-tight", big ? "text-3xl md:text-4xl" : "text-lg")}>{story.titleDe}</h3>
+        <h3 className={cn("display-fx hyphens-auto break-words font-black leading-tight", big ? "text-3xl md:text-4xl" : "text-base md:text-lg")}>{story.titleDe}</h3>
         <p className="text-sm opacity-70">{story.titles[accent]}</p>
         <div className="mt-auto flex items-center justify-between pt-3 text-xs font-bold opacity-80">
           <span>5 sentences · 2 min</span>

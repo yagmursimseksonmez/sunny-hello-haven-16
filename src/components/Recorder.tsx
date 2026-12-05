@@ -1,3 +1,4 @@
+import { Mic, Square } from "lucide-react";
 import { useRef, useState } from "react";
 import type { ReactElement } from "react";
 
@@ -40,12 +41,12 @@ export function Recorder({ compact = false }: { compact?: boolean }): ReactEleme
           }
         }}
         className={cn(
-          "rounded-full border-2 border-current font-semibold transition",
-          compact ? "px-3 py-1.5 text-sm" : "px-5 py-2.5",
-          recording ? "animate-pulse bg-destructive text-destructive-foreground" : "hover:bg-accent",
+          "btn btn-secondary",
+          compact && "h-9 px-3 text-sm",
+          recording && "animate-pulse border-destructive bg-destructive text-destructive-foreground",
         )}
       >
-        {recording ? "■ Stop" : "🎙️ Record yourself"}
+        {recording ? <><Square className="h-4 w-4" fill="currentColor" /> Stop</> : <><Mic className="h-5 w-5" /> Record yourself</>}
       </button>
       {url !== null && <audio controls src={url} className="h-9 max-w-full" />}
     </div>

@@ -47,7 +47,7 @@ function Start(): ReactElement {
                 accent === a.id ? "border-primary" : "border-transparent",
               )}
             >
-              <Flag id={a.id} className="h-16 w-20 transition group-hover:-rotate-6" />
+              <Flag id={a.id} className="h-12 w-[4.5rem] transition group-hover:scale-105" />
               <span className="sr-only">{a.flag}</span>
               {a.label}
             </button>
